@@ -37,6 +37,17 @@ jobs:
           warp-cli --accept-tos connect
           sleep 5
           warp-cli --accept-tos status
+      - name: Debug Reddit access
+        run: |
+          echo "Egress IP:"
+          curl -sS --max-time 15 https://api.ipify.org && echo
+          echo "CF trace:"
+          curl -sS --max-time 15 https://www.cloudflare.com/cdn-cgi/trace | grep -E '^(ip|loc|warp)='
+          echo "Unauthenticated JSON test:"
+          curl -sS --max-time 15 -o /tmp/reddit.json -w 'status %{http_code}\n' \
+            -H 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:134.0) Gecko/20100101 Firefox/134.0' \
+            'https://www.reddit.com/user/97cweb/submitted.json?limit=5' || true
+          head -c 600 /tmp/reddit.json; echo
       - run: mkdir _site
       - run: racket ../main.rkt
         working-directory: _site

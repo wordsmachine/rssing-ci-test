@@ -206,5 +206,8 @@
                      [sleep-seconds (max floor wait)])
                 (printf "HTTP ~a; retrying in ~a second(s) (~a more attempt(s))...~n"
                         status-code sleep-seconds attempts-left)
+                (when (or (= status-code 403) (= status-code 429))
+                  (printf "response body: ~a~n"
+                          (bytes->string/utf-8 body-bytes)))
                 (sleep sleep-seconds)
                 (retry (- attempts-left 1))))))))
